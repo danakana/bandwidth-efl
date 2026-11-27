@@ -1,29 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { LISTENING_BASE } from "../../lib/placementApi";
 import type { AudioClip } from "../../content/exams/types";
+import { sayFile } from "../../lib/sayFile";
 import "../practice/practice.css";
 
 /** Files that failed to load this session, so we go straight to the device voice next time. */
 const missing = new Set<string>();
 
-function hash(s: string) { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; }
-
-/** Reads a line with the device's own voice (free, offline). Women and men get different voices and pitch. */
-function speak(c: AudioClip, slow: boolean): Promise<void> {
-  return new Promise((resolve) => {
-    const s = typeof window !== "undefined" ? window.speechSynthesis : undefined;
-    if (!s) { resolve(); return; }
-    const u = new SpeechSynthesisUtterance(c.script);
-    const en = s.getVoices().filter((v) => v.lang.toLowerCase().startsWith("en"));
-    if (en.length) u.voice = en[c.who === "Woman" ? 0 : c.who === "Man" ? Math.min(1, en.length - 1) : hash(c.voice) % en.length];
-    u.lang = u.voice?.lang ?? "en-GB";
-    u.pitch = c.who === "Woman" ? 1.25 : c.who === "Man" ? 0.8 : 1;
-    u.rate = slow ? 0.8 : 0.95;
-    u.onend = () => resolve();
-    u.onerror = () => resolve();
-    s.speak(u);
-  });
-}
 
 /** Plays one recorded file. Resolves false if the file isn't available. */
 function playFile(el: HTMLAudioElement, c: AudioClip, slow: boolean): Promise<boolean> {
@@ -52,7 +35,7 @@ export function ExamAudio({ clips, max = 2, unlimited = false, label = "Listen",
   const [slow, setSlow] = useState(false);
   const left = unlimited ? Infinity : max - plays;
 
-  useEffect(() => () => { run.current++; el.current?.pause(); window.speechSynthesis?.cancel(); }, []);
+  useEffect(() => () => { run.current++; el.current?.pause(); }, []);
 
   async function play() {
     if (now || left <= 0 || !el.current) return;
@@ -63,17 +46,13 @@ export function ExamAudio({ clips, max = 2, unlimited = false, label = "Listen",
       setNow({ who: c.who, device: missing.has(c.file) });
       const ok = await playFile(el.current, c, slow);
       if (run.current !== me) return;
-      if (!ok) {
-        setUsedDevice(true);
-        setNow({ who: c.who, device: true });
-        await speak(c, slow);
-      }
+      if (!ok) setUsedDevice(true);
       await new Promise((r) => setTimeout(r, clips.length > 1 ? 350 : 0));
     }
     if (run.current === me) setNow(null);
   }
 
-  function stop() { run.current++; el.current?.pause(); window.speechSynthesis?.cancel(); setNow(null); }
+  function stop() { run.current++; el.current?.pause(); setNow(null); }
 
   return (
     <div className="px-clip ex-audio">
@@ -88,7 +67,7 @@ export function ExamAudio({ clips, max = 2, unlimited = false, label = "Listen",
         <span className="ex-plays px-small" aria-live="polite">
           {left === Infinity ? "Play as often as you like" : left <= 0 ? "No plays left" : left === max ? `You can listen ${max === 1 ? "once" : max === 2 ? "twice" : `${max} times`}` : "1 play left"}
         </span>
-        {plays > 0 && <span className="pt-ai">{usedDevice ? "Device voice" : "AI voice"}</span>}
+        {plays > 0 && <span className="pt-ai">{usedDevice ? "Part of this recording is coming soon" : "AI voice"}</span>}
       </div>
       {allowSlow && <label className="px-slow"><input type="checkbox" checked={slow} onChange={(e) => setSlow(e.target.checked)} /> Slower</label>}
     </div>
@@ -105,10 +84,23 @@ export function Transcript({ clips }: { clips: AudioClip[] }) {
   );
 }
 
-/** Reads a question aloud with the device voice, like the examiner's recorded voice. */
+/** One shared player for short read-aloud lines, so a new line stops the last one. */
+let sayEl: HTMLAudioElement | null = null;
+
+/** Reads a line aloud with its ElevenLabs recording (never the device voice). Resolves when it ends. */
 export function say(text: string): Promise<void> {
-  window.speechSynthesis?.cancel();
-  // Some browsers never fire "end"; don't let that freeze the test.
+  if (typeof window === "undefined") return Promise.resolve();
+  sayEl?.pause();
+  const el = (sayEl = new Audio(LISTENING_BASE + sayFile(text)));
+  // Never let a missing file or a stuck "ended" event freeze a test.
   const limit = new Promise<void>((r) => setTimeout(r, 1500 + text.split(/\s+/).length * 450));
-  return Promise.race([speak({ file: "", script: text, voice: "examiner" }, false), limit]);
+  const done = new Promise<void>((resolve) => {
+    el.onended = () => resolve();
+    el.onerror = () => resolve();
+    el.play().catch(() => resolve());
+  });
+  return Promise.race([done, limit]);
 }
+
+/** Stops whatever say() is playing. */
+export function stopSay() { sayEl?.pause(); }

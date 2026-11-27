@@ -10,7 +10,7 @@ import { productionPart, type ProductionExam } from "../../content/exams/product
 import { Chart } from "./Chart";
 import { MethodCard } from "./ExamRunner";
 import { Scene } from "./Scenes";
-import { say } from "./ExamAudio";
+import { say, stopSay } from "./ExamAudio";
 import { makeRecogniser } from "../practice/Items";
 import { SPEAKING_MODELS, WRITING_MODELS } from "../../content/exams/models";
 import { useSpanish } from "../../lib/spanish";
@@ -301,7 +301,7 @@ function Speaking({ run, onClose }: { run: Extract<ProductionRun, { kind: "speak
   useEffect(() => () => {
     rec.current?.state !== "inactive" && rec.current?.stop();
     stream.current?.getTracks().forEach((t) => t.stop());
-    window.speechSynthesis?.cancel();
+    stopSay();
   }, []);
   useEffect(() => () => { clips.forEach((c) => URL.revokeObjectURL(c.url)); }, [clips]);
 
@@ -364,7 +364,7 @@ function Speaking({ run, onClose }: { run: Extract<ProductionRun, { kind: "speak
     try { await move(); } finally { moving.current = false; }
   }
   async function move() {
-    if (step === "prep") { window.speechSynthesis?.cancel(); setLeft(part.questions.reduce((s, q) => s + q.seconds, 0)); rec.current?.resume(); hearOn(); setStep("answer"); return; }
+    if (step === "prep") { stopSay(); setLeft(part.questions.reduce((s, q) => s + q.seconds, 0)); rec.current?.resume(); hearOn(); setStep("answer"); return; }
     if (step !== "answer") return;
     if (!four && qi < part.questions.length - 1) { rec.current?.pause(); setQi(qi + 1); setStep("reading"); return; }
     hearOff();
@@ -392,7 +392,7 @@ function Speaking({ run, onClose }: { run: Extract<ProductionRun, { kind: "speak
     } catch { setError(true); } finally { setBusy(false); }
   }
 
-  const leave = () => { hearOff(); rec.current?.state !== "inactive" && rec.current?.stop(); stream.current?.getTracks().forEach((t) => t.stop()); window.speechSynthesis?.cancel(); onClose(); };
+  const leave = () => { hearOff(); rec.current?.state !== "inactive" && rec.current?.stop(); stream.current?.getTracks().forEach((t) => t.stop()); stopSay(); onClose(); };
 
   if (phase === "intro") {
     return (
