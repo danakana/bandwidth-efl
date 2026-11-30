@@ -9,8 +9,9 @@ import { VideoPreview } from "./pages/VideoPreview";
 import { StylePicker } from "./pages/StylePicker";
 import { WatchVideo } from "./pages/WatchVideo";
 import { AnimTest } from "./pages/AnimTest";
+import { VoiceCheck } from "./pages/VoiceCheck";
 
-type View = "landing" | "join" | "login" | "app" | "listen" | "styles" | "watch" | "anim";
+type View = "landing" | "join" | "login" | "app" | "listen" | "styles" | "watch" | "anim" | "voices";
 
 /** Plain-hash routing: #join, #login and #app (plus #app/...); anything else is the landing page. */
 function readView(): View {
@@ -20,6 +21,7 @@ function readView(): View {
   if (h === "video-styles") return "styles";
   if (h === "watch-video-1") return "watch";
   if (h === "anim-test") return "anim";
+  if (h === "voice-check") return "voices";
   return h === "join" || h === "login" ? h : "landing";
 }
 
@@ -50,6 +52,7 @@ export default function App() {
         {view === "styles" && <StylePicker />}
         {view === "watch" && <WatchVideo />}
         {view === "anim" && <AnimTest />}
+        {view === "voices" && <VoiceCheck />}
         {view === "app" && <AppGate />}
         {view === "landing" && <Landing />}
       </AuthProvider>
