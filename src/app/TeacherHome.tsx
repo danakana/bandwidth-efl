@@ -21,6 +21,12 @@ import "./exams/exams.css";
 import type { AssessmentRow } from "../lib/progressApi";
 import { OwnerPanel } from "./OwnerPanel";
 import { Credit } from "../components/Credit";
+import { ProgressProvider } from "../lib/progress";
+import { ArcadePage } from "./arcade/ArcadePage";
+import { ShopPage } from "./arcade/ShopPage";
+import { ExamsPage } from "./exams/ExamsPage";
+import { LibraryPage } from "./library/LibraryPage";
+import { WordLab } from "./words/WordLab";
 
 type Student = Pick<Profile, "id" | "username" | "display_name" | "class_id" | "onboarded_at"> & { created_at: string };
 
@@ -105,12 +111,29 @@ export function TeacherHome() {
   const reviewStudent = students.find((s) => s.id === reviewing);
   const trackStudent = students.find((s) => s.id === tracking);
 
+  // Student preview of the other areas (Word Lab, exams, arcade, library), as a student at the chosen band.
+  if (route.page !== "map") {
+    return (
+      <ProgressProvider>
+        <div className="shell">
+          <AppHeader />
+          <main id="main" className="page shell-main">
+            <p className="preview-banner">Student preview · starting band {BANDS[previewStart].id} · <a href="#app">Back to dashboard</a></p>
+            <div key={route.page} className="route-in">
+              {route.page === "arcade" ? <ArcadePage start={previewStart} /> : route.page === "exams" ? <ExamsPage /> : route.page === "library" ? <LibraryPage start={previewStart} /> : route.page === "words" ? <WordLab start={previewStart} /> : <ShopPage />}
+            </div>
+          </main>
+        </div>
+      </ProgressProvider>
+    );
+  }
+
   if (route.band) {
     return (
       <div className="shell">
         <AppHeader />
         <main id="main" className="page shell-main">
-          <p className="preview-banner">Student preview · starting band {BANDS[previewStart].id}</p>
+          <p className="preview-banner">Student preview · starting band {BANDS[previewStart].id} · <a href="#app">Back to dashboard</a></p>
           {route.tree
             ? <TreeView band={route.band} tree={route.tree} start={previewStart} />
             : <BandView band={route.band} start={previewStart} />}
@@ -240,6 +263,13 @@ export function TeacherHome() {
             ))}
           </div>
           <BandMap start={previewStart} />
+          <p className="muted">Try the other areas as a student at this band:</p>
+          <nav className="preview-areas" aria-label="Student areas">
+            <a className="btn btn-ghost" href="#app/words">Word Lab</a>
+            <a className="btn btn-ghost" href="#app/exams">Exams</a>
+            <a className="btn btn-ghost" href="#app/arcade">Arcade</a>
+            <a className="btn btn-ghost" href="#app/library">Library</a>
+          </nav>
         </section>
         <Credit />
       </main>

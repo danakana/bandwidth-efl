@@ -311,3 +311,4 @@
 .sp-note { margin: 0; color: var(--ink-soft); }
 .auth:has(.sp-list) { grid-template-columns: 1fr; }
 .auth:has(.sp-list) .auth-art { display: none; }
+.preview-areas { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
