@@ -38,6 +38,25 @@ const typedRight = (k: Key, raw: string | undefined) => {
   return !!t && nWords(t) <= (k.max ?? 99) && k.accept!.some((a) => norm(a) === norm(t));
 };
 
+/* ---------- IELTS answer sheet ---------- */
+const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"];
+/**
+ * What a student may write on an IELTS answer sheet for each option, as the real test marks it:
+ * TRUE/FALSE/NOT GIVEN or T/F/NG (YES/NO/NOT GIVEN or Y/N/NG), a letter for multiple choice and matching,
+ * a Roman numeral for headings. Anything else (YES on a TRUE/FALSE task, "not", a misspelling) is wrong.
+ */
+function sheetCodes(options: string[], roman = false): string[][] {
+  const up = options.map((o) => o.trim().toUpperCase()).join("|");
+  if (up === "TRUE|FALSE|NOT GIVEN") return [["true", "t"], ["false", "f"], ["not given", "ng"]];
+  if (up === "YES|NO|NOT GIVEN") return [["yes", "y"], ["no", "n"], ["not given", "ng"]];
+  return options.map((_, k) => [roman ? ROMAN[k] : L[k].toLowerCase()]);
+}
+/** The option a written answer means: undefined when blank, -1 when it isn't a valid answer. */
+const readSheet = (raw: string, codes: string[][]) => { const t = norm(raw); return t ? codes.findIndex((c) => c.includes(t)) : undefined; };
+/** How an answer is written on the sheet: TRUE, NOT GIVEN, B, iv. */
+const sheetLabel = (codes: string[][], k: number) => (ROMAN.includes(codes[k][0]) ? codes[k][0] : codes[k][0].toUpperCase());
+const isJudge = (q: ExamQ) => q.options.length === 3 && sheetCodes(q.options.map((o) => o.text))[2][0] === "not given";
+
 /** A fixed starting order for an order task: scrambled the same way every time, never already correct. */
 function scramble(b: OrderBlock): number[] {
   const h = (s: string) => { let x = 7; for (const ch of s) x = (x * 33 + ch.charCodeAt(0)) >>> 0; return x; };
@@ -51,6 +70,14 @@ function startPicks(blocks: ExamBlock[]): Picks {
 }
 /** All the audio in a block, for the transcript. */
 const clipsOf = (b: ExamBlock): AudioClip[] => [...("audio" in b && b.audio ? b.audio : []), ...(b.kind === "list" || b.kind === "match" ? b.items.flatMap((x) => x.audio ?? []) : [])];
+
+/** The number of each block's first question, counting through the whole run (1–40 on a full IELTS test). */
+function startsOf(blocks: ExamBlock[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  let n = 1;
+  for (const b of blocks) { out[b.id] = n; n += countQ(b); }
+  return out;
+}
 
 /** Plays exam blocks. Part practice shows answers after each block; a full test shows them only at the end. */
 export function ExamRunner({ run, onClose }: { run: ExamRun; onClose: (changed: boolean) => void }) {
@@ -112,7 +139,11 @@ export function ExamRunner({ run, onClose }: { run: ExamRun; onClose: (changed: 
     void finish();
   }
 
-  const pick: PickFn = (id, v) => { if (!revealed) { setPicks((p) => ({ ...p, [id]: v })); setBlankWarn(false); } };
+  const pick: PickFn = (id, v) => {
+    if (revealed) return;
+    setPicks((p) => { const q = { ...p }; if (v === undefined) delete q[id]; else q[id] = v; return q; });
+    setBlankWarn(false);
+  };
   const type: TypeFn = (id, v) => { if (!revealed) { setTyped((p) => ({ ...p, [id]: v })); setBlankWarn(false); } };
   /** Order tasks: swap two positions. */
   const swap = (b: OrderBlock, a: number, z: number) => {
@@ -120,6 +151,8 @@ export function ExamRunner({ run, onClose }: { run: ExamRun; onClose: (changed: 
     setPicks((p) => ({ ...p, [`${b.id}-${a}`]: p[`${b.id}-${z}`], [`${b.id}-${z}`]: p[`${b.id}-${a}`] }));
   };
   const listening = (b: ExamBlock) => clipsOf(b).length > 0;
+  const sheet = exam.id === "ielts";
+  const starts = useMemo(() => startsOf(run.blocks), [run.blocks]);
 
   return (
     <div className="ex-run" role="region" aria-label={run.title}>
@@ -172,7 +205,7 @@ export function ExamRunner({ run, onClose }: { run: ExamRun; onClose: (changed: 
           {page.map((b, k) => (
             <Fragment key={b.id}>
               {k > 0 && <h3 className="ex-sub">Next questions · {partOf(b.part).task}</h3>}
-              <BlockView block={b} info={partOf(b.part)} exam={exam} picks={picks} typed={typed} revealed={revealed} onPick={pick} onType={type} onSwap={swap} test={mock} hideAudio={k > 0} />
+              <BlockView block={b} info={partOf(b.part)} exam={exam} picks={picks} typed={typed} revealed={revealed} onPick={pick} onType={type} onSwap={swap} test={mock} hideAudio={k > 0} sheet={sheet} start={starts[b.id]} />
             </Fragment>
           ))}
           {revealed && <p className="ex-score" role="status">You got {page.reduce((n, b) => n + correctIn(b), 0)} of {page.reduce((n, b) => n + countQ(b), 0)}.</p>}
@@ -208,7 +241,39 @@ export function MethodCard({ info: p, es }: { info: PartInfo; es: boolean }) {
   );
 }
 
-type ViewProps = { picks: Picks; revealed: boolean; onPick: PickFn; test: boolean; typed?: Typed; onType?: TypeFn };
+/**
+ * `sheet`: IELTS answer-sheet mode. Students write each answer in a box (TRUE, NG, B, iv) instead of clicking.
+ * `start`: the number of the block's first question, so questions run 1–40 across a test like the real paper.
+ */
+type ViewProps = { picks: Picks; revealed: boolean; onPick: PickFn; test: boolean; typed?: Typed; onType?: TypeFn; sheet?: boolean; start?: number };
+
+/** One answer box on the IELTS answer sheet. The raw text is kept in `typed` as "sheet:<id>"; the meaning goes in `picks`. */
+function SheetBox({ id, n, codes, answer, picks, typed = {}, onType = () => {}, onPick, revealed }: ViewProps & { id: string; n: number; codes: string[][]; answer: number }) {
+  const raw = typed[`sheet:${id}`] ?? "";
+  const mine = picks[id];
+  const state = revealed ? (mine === answer ? " is-right" : " is-wrong") : "";
+  return (
+    <input className={`ex-fill-input ex-sheet-input${state}`} value={raw} disabled={revealed} autoComplete="off" autoCapitalize="characters" spellCheck={false}
+      aria-label={`Answer ${n}`} onChange={(e) => { onType(`sheet:${id}`, e.target.value); onPick(id, readSheet(e.target.value, codes) as number); }} />
+  );
+}
+
+/** Feedback for an answer-sheet question. */
+function SheetWhy({ codes, answer, mine, raw, why, wrongWhy }: { codes: string[][]; answer: number; mine: number | undefined; raw: string; why: string; wrongWhy?: string }) {
+  const right = mine === answer;
+  const want = sheetLabel(codes, answer);
+  return (
+    <div className={`ex-why${right ? " is-right" : ""}`} role="status">
+      <strong>{right ? "Right." : mine === undefined ? `Blank. The answer is ${want}.` : mine === -1 ? `“${raw.trim()}” isn't an answer for this question, so it scores 0. The answer is ${want}.` : `Not quite. The answer is ${want}.`}</strong> {why}
+      {!right && mine !== undefined && mine >= 0 && wrongWhy && <span className="ex-why-wrong"> {sheetLabel(codes, mine)}: {wrongWhy}</span>}
+    </div>
+  );
+}
+
+/** The instruction box the real paper prints above each group of questions. */
+function SheetInstruction({ children, from, to }: { children: React.ReactNode; from: number; to: number }) {
+  return <div className="ex-instruction"><p className="ex-qrange">Questions {from}–{to}</p>{children}</div>;
+}
 
 function BlockView({ block, info, exam, onSwap, hideAudio, ...v }: ViewProps & { block: ExamBlock; info: PartInfo; exam: ExamConfig; onSwap: (b: OrderBlock, a: number, z: number) => void; hideAudio?: boolean }) {
   const audio = !hideAudio && "audio" in block && block.audio?.length ? block.audio : null;
@@ -265,14 +330,14 @@ function Passage({ title, text }: { title: string; text: string }) {
 }
 
 /** Typed answers: gaps inside sentences or notes, with a word limit. */
-function FillView({ b, typed = {}, onType = () => {}, revealed }: ViewProps & { b: FillBlock }) {
+function FillView({ b, typed = {}, onType = () => {}, revealed, sheet, start = 1 }: ViewProps & { b: FillBlock }) {
   return (
     <>
       {b.text && <Passage title={b.title} text={b.text} />}
-      <p className="ex-instruction"><strong>{b.instruction}</strong></p>
+      {sheet ? <SheetInstruction from={start} to={start + b.items.length - 1}><p><strong>{b.instruction}</strong></p></SheetInstruction> : <p className="ex-instruction"><strong>{b.instruction}</strong></p>}
       <div className="ex-notes">
         {b.notesTitle && <h3>{b.notesTitle}</h3>}
-        <ol className="ex-fill">
+        <ol className="ex-fill" start={start}>
           {b.items.map((x, n) => {
             const k: Key = { id: x.id, accept: x.accept, max: b.maxWords };
             const t = typed[x.id] ?? "";
@@ -283,7 +348,7 @@ function FillView({ b, typed = {}, onType = () => {}, revealed }: ViewProps & { 
                 <span className="ex-fill-line">
                   {before}
                   <input className={`ex-fill-input${revealed ? (right ? " is-right" : " is-wrong") : ""}`} value={t} disabled={revealed}
-                    aria-label={`Answer ${n + 1}`} autoComplete="off" autoCapitalize="off" spellCheck={false}
+                    aria-label={`Answer ${start + n}`} autoComplete="off" autoCapitalize="off" spellCheck={false}
                     inputMode={b.numbers ? "text" : undefined} onChange={(e) => onType(x.id, e.target.value)} />
                   {after}
                 </span>
@@ -380,8 +445,46 @@ function BuildView({ b, typed = {}, onType = () => {}, revealed }: ViewProps & {
   );
 }
 
-function TextView({ b, picks, revealed, onPick, test }: ViewProps & { b: TextBlock }) {
+function TextView({ b, picks, revealed, onPick, test, sheet, start = 1, typed, onType }: ViewProps & { b: TextBlock }) {
   const gaps = b.questions.every((x) => !x.prompt);
+  if (sheet && !gaps) {
+    const judge = b.questions.every(isJudge);
+    const yn = judge && b.questions[0].options[0].text.toUpperCase() === "YES";
+    const n = b.questions[0].options.length;
+    const end = start + b.questions.length - 1;
+    return (
+      <>
+        {b.text && <Passage title={b.title} text={b.text} />}
+        <SheetInstruction from={start} to={end}>
+          {judge ? (
+            <>
+              <p>Do the following statements agree with the {yn ? "views of the writer" : "information given"} in the passage? Write</p>
+              <dl className="ex-judge">
+                <dt>{yn ? "YES" : "TRUE"}</dt><dd>if the statement {yn ? "agrees with the views of the writer" : "agrees with the information"}</dd>
+                <dt>{yn ? "NO" : "FALSE"}</dt><dd>if the statement {yn ? "contradicts the views of the writer" : "contradicts the information"}</dd>
+                <dt>NOT GIVEN</dt><dd>if {yn ? "it is impossible to say what the writer thinks about this" : "there is no information on this"}</dd>
+              </dl>
+            </>
+          ) : <p>Choose the correct letter, {L.slice(0, n - 1).split("").join(", ")} or {L[n - 1]}. Write the letter in the box.</p>}
+        </SheetInstruction>
+        <ol className="ex-items ex-sheet-list" start={start}>
+          {b.questions.map((x, k) => {
+            const codes = sheetCodes(x.options.map((o) => o.text));
+            const mine = picks[x.id];
+            return (
+              <li key={x.id}>
+                <span className="ex-sheet-n" aria-hidden="true">{start + k}</span>
+                <p className="pt-stem">{x.prompt}{x.challenge && <span className="pill ex-ch">Challenge</span>}</p>
+                <SheetBox id={x.id} n={start + k} codes={codes} answer={x.answer} picks={picks} typed={typed} onType={onType} onPick={onPick} revealed={revealed} test={test} />
+                {!judge && <ul className="ex-sheet-opts">{x.options.map((o, j) => <li key={j}><span className="pt-option-key" aria-hidden="true">{L[j]}</span> {o.text}</li>)}</ul>}
+                {revealed && <SheetWhy codes={codes} answer={x.answer} mine={mine} raw={typed?.[`sheet:${x.id}`] ?? ""} why={x.options[x.answer].why} wrongWhy={mine !== undefined && mine >= 0 ? x.options[mine].why : undefined} />}
+              </li>
+            );
+          })}
+        </ol>
+      </>
+    );
+  }
   return (
     <>
       {b.text && !gaps && <Passage title={b.title} text={b.text} />}
@@ -434,8 +537,42 @@ function Why({ q, mine }: { q: ExamQ; mine: number | undefined }) {
   );
 }
 
-function MatchView({ b, picks, revealed, onPick, test }: ViewProps & { b: MatchBlock }) {
+function MatchView({ b, picks, revealed, onPick, test, sheet, start = 1, typed, onType }: ViewProps & { b: MatchBlock }) {
   const people = !!b.passages;
+  if (sheet && !people) {
+    const roman = !!b.paragraphs;
+    const codes = sheetCodes(b.words.map((w) => w.w), roman);
+    const end = start + b.items.length - 1;
+    const first = sheetLabel(codes, 0), last = sheetLabel(codes, codes.length - 1);
+    return (
+      <>
+        {b.title && <h3 className="ex-match-title">{b.title}</h3>}
+        <SheetInstruction from={start} to={end}>
+          {roman
+            ? <p>Choose the correct heading for each paragraph from the list of headings below. Write the correct number, {first}–{last}, in the box. There are more headings than paragraphs.</p>
+            : <p>Write the correct letter, {first}–{last}, next to each question. You may use any letter more than once.</p>}
+        </SheetInstruction>
+        <ul className={`ex-bank${b.words.some((w) => w.w.length > 22) ? " is-long" : ""}`} aria-label={roman ? "List of headings" : "Options"}>
+          {b.words.map((w, k) => <li key={w.w}><span className="pt-option-key">{sheetLabel(codes, k)}</span> {w.w}{revealed && w.means && <small> · {w.means}</small>}</li>)}
+        </ul>
+        <ol className="ex-items ex-sheet-list" start={start}>
+          {b.items.map((x, n) => {
+            const mine = picks[x.id];
+            return (
+              <li key={x.id}>
+                <span className="ex-sheet-n" aria-hidden="true">{start + n}</span>
+                <p className="pt-stem">{roman ? <>Paragraph {String.fromCharCode(65 + n)}</> : x.desc}</p>
+                <SheetBox id={x.id} n={start + n} codes={codes} answer={x.answer} picks={picks} typed={typed} onType={onType} onPick={onPick} revealed={revealed} test={test} />
+                {roman && <p className="ex-text ex-para">{x.desc}</p>}
+                {x.audio && <ExamAudio clips={x.audio} unlimited={revealed} allowSlow={!test} label={`Listen to ${x.desc}`} />}
+                {revealed && <SheetWhy codes={codes} answer={x.answer} mine={mine} raw={typed?.[`sheet:${x.id}`] ?? ""} why={`${b.words[x.answer].w}. ${x.audio ? `They said: “${x.why}”` : x.why}`} />}
+              </li>
+            );
+          })}
+        </ol>
+      </>
+    );
+  }
   return (
     <>
       {b.title && <h3 className="ex-match-title">{b.title}</h3>}
@@ -551,6 +688,7 @@ function Results({ run, picks, typed, total, correctIn, outcome, saveError }: {
   const aptis = run.exam.id === "aptis" && run.mode === "section";
   const ielts = run.exam.id === "ielts" && run.mode === "section";
   const toefl = run.exam.id === "toefl" && run.mode === "section";
+  const starts = useMemo(() => startsOf(run.blocks), [run.blocks]);
   return (
     <section className="pt-card ex-results" aria-labelledby="ex-res-title">
       <p className="pt-kicker">{run.title}</p>
@@ -589,7 +727,7 @@ function Results({ run, picks, typed, total, correctIn, outcome, saveError }: {
           {review && run.blocks.map((b) => (
             <div key={b.id} className="ex-review">
               <h3>{partOf(b.part).name} · {partOf(b.part).skill}</h3>
-              <BlockView block={b} info={partOf(b.part)} exam={run.exam} picks={picks} typed={typed} revealed test onPick={() => {}} onSwap={() => {}} />
+              <BlockView block={b} info={partOf(b.part)} exam={run.exam} picks={picks} typed={typed} revealed test onPick={() => {}} onSwap={() => {}} sheet={run.exam.id === "ielts"} start={starts[b.id]} />
             </div>
           ))}
         </>

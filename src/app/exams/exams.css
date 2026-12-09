@@ -220,3 +220,20 @@
 .md-ask { margin: 0 0 var(--s-2); font-weight: 600; font-size: var(--step--1); }
 .md-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--s-3); }
 .md-text { margin: var(--s-1) 0 0; padding: var(--s-3); background: var(--paper); border-radius: var(--r-sm); white-space: pre-line; line-height: 1.6; }
+
+/* IELTS answer sheet: students write each answer in a numbered box, like the real paper. */
+.ex-qrange { margin: 0 0 var(--s-1); font-weight: 800; }
+.ex-instruction p { margin: 0 0 var(--s-1); }
+.ex-instruction p:last-child { margin-bottom: 0; }
+.ex-judge { display: grid; grid-template-columns: max-content 1fr; gap: 2px var(--s-3); margin: var(--s-1) 0 0; }
+.ex-judge dt { font-weight: 800; }
+.ex-judge dd { margin: 0; }
+.ex-sheet-list { margin-top: var(--s-4); }
+.ex-sheet-list > li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--s-2) var(--s-3); }
+.ex-sheet-list > li > :not(.ex-sheet-n):not(.pt-stem):not(.ex-sheet-input) { grid-column: 2 / -1; }
+.ex-sheet-list .pt-stem { margin: 0; }
+@media (max-width: 520px) { .ex-sheet-list > li { grid-template-columns: auto 1fr; } .ex-sheet-input { grid-column: 2; } }
+.ex-sheet-opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ex-sheet-opts li { display: flex; gap: var(--s-2); align-items: baseline; }
+.ex-sheet-n { min-width: 2.2em; height: 2.2em; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: var(--r-sm); font-weight: 800; }
+.ex-sheet-input { width: 11ch; font-weight: 700; letter-spacing: 0.02em; }
