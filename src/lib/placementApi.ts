@@ -3,6 +3,7 @@ import { supabase } from "./supabase";
 import type { LogEntry } from "./placementEngine";
 import { BANDS } from "../content/bands";
 
+export const PICTURES_BASE = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/pictures/`;
 export const LISTENING_BASE = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/listening/`;
 
 export type Attempt = {

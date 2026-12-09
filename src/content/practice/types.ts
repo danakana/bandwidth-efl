@@ -27,8 +27,9 @@ export type SayItem = { kind: "say"; prompt: string; target: string; why: string
  * - `es`: a short gloss on the answer, shown only after answering.
  * - `esTask`: the task itself in Spanish (the situation and what to do). Shown before answering when
  *   Español is on, so it must never contain or point to the English answer.
+ * Any item may show a picture: `image` is a file in the public `pictures` bucket, `imageAlt` describes it.
  */
-export type Item = (ChoiceItem | TypeItem | TransformItem | OrderItem | FixItem | SayItem) & { es?: string; esTask?: string };
+export type Item = (ChoiceItem | TypeItem | TransformItem | OrderItem | FixItem | SayItem) & { es?: string; esTask?: string; image?: string; imageAlt?: string };
 
 /** Step 6: an original piece of writing or speech that must use the skill. */
 export type CreateTask = {

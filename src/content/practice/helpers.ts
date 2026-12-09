@@ -18,6 +18,8 @@ export const fix = (parts: string[], wrong: number, accept: string[], why: strin
 export const say = (target: string, why: string, prompt = "Say this aloud, naturally."): SayItem => ({ kind: "say", prompt, target, why });
 /** Attach a short Spanish gloss to an item (lower bands). Shown only when the answer is wrong. */
 export const es = <T extends Item>(item: T, gloss: string): T => ({ ...item, es: gloss });
+/** Show a picture above the item (a file in the `pictures` bucket). */
+export const pic = <T extends Item>(item: T, image: string, imageAlt: string): T => ({ ...item, image, imageAlt });
 /** Attach the task in Spanish, shown before answering when Español is on. Must not reveal the answer. */
 export const est = <T extends Item>(item: T, task: string): T => ({ ...item, esTask: task });
 

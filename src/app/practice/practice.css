@@ -24,6 +24,7 @@
 .px-hint { font-size: var(--step--1); color: var(--cerulean-ink); font-weight: 700; }
 .px-small { font-size: var(--step--1); }
 
+.px-picture { display: block; width: 100%; max-width: 640px; height: auto; aspect-ratio: 3 / 2; margin: 0 auto var(--s-3); border-radius: var(--r-md); border: 3px solid var(--ink); background: var(--white); object-fit: cover; }
 .px-clip { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--ink); color: var(--white); }
 .px-play { flex: none; width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--cerulean); color: var(--ink); display: grid; place-items: center; cursor: pointer; }
 .px-play:focus-visible { box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px var(--sky); }

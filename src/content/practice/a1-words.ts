@@ -1,6 +1,6 @@
 /* A1 Words. Five steps per skill. Original content for Bandwidth EFL. For teacher review. */
 import type { NodePractice } from "./types";
-import { ch, ctx, dict, es, fix, gap, heard, ord, say, tr } from "./helpers";
+import { pic, ch, ctx, dict, es, fix, gap, heard, ord, say, tr } from "./helpers";
 
 const X = (n: string, k: string) => `p/a1w-${n}-${k}.mp3`;
 
@@ -26,9 +26,9 @@ const numbersTime: NodePractice = {
   es: "Ojo: forty no lleva u (no 'fourty'). Half past eight = ocho y media.",
   steps: [
     [
-      heard(X("01", "notice"), "What time is it now?", ["8:00", "8:30", "12:30"], 0, "'It's eight o'clock.'"),
-      heard(X("01", "notice"), "When is the bus?", ["8:30", "8:00", "12:30"], 0, "'half past eight'"),
-      heard(X("01", "notice"), "When is lunch?", ["12:30", "2:30", "8:30"], 0, "'twelve thirty'"),
+      pic(heard(X("01", "notice"), "What time is it now?", ["8:00", "8:30", "12:30"], 0, "'It's eight o'clock.'"), "a1w-01.jpg", "A boy waits at a bus stop. A school bus is coming."),
+      pic(heard(X("01", "notice"), "When is the bus?", ["8:30", "8:00", "12:30"], 0, "'half past eight'"), "a1w-01.jpg", "A boy waits at a bus stop. A school bus is coming."),
+      pic(heard(X("01", "notice"), "When is lunch?", ["12:30", "2:30", "8:30"], 0, "'twelve thirty'"), "a1w-01.jpg", "A boy waits at a bus stop. A school bus is coming."),
       ch("40 =", ["forty", "fourty", "fourteen"], 0, "40 = forty (no u)."),
       ch("90 =", ["ninety", "nineteen", "ninty"], 0, "90 = ninety."),
     ],
@@ -82,9 +82,9 @@ const daysWeather: NodePractice = {
   es: "Días y meses van con mayúscula: Monday, July. on + día, in + mes.",
   steps: [
     [
-      heard(X("02", "notice"), "What day is it today?", ["Monday", "Saturday", "Sunday"], 0, "'Today is Monday.'"),
-      heard(X("02", "notice"), "What's the weather like today?", ["Sunny and hot", "Rainy and cold", "Windy"], 0, "'It's sunny and hot.'"),
-      heard(X("02", "notice"), "When is the birthday?", ["In July", "In March", "On Saturday"], 0, "'My birthday is in July.'"),
+      pic(heard(X("02", "notice"), "What day is it today?", ["Monday", "Saturday", "Sunday"], 0, "'Today is Monday.'"), "a1w-02.jpg", "Two pictures: a girl on a sunny day, and the same girl at home on a rainy day."),
+      pic(heard(X("02", "notice"), "What's the weather like today?", ["Sunny and hot", "Rainy and cold", "Windy"], 0, "'It's sunny and hot.'"), "a1w-02.jpg", "Two pictures: a girl on a sunny day, and the same girl at home on a rainy day."),
+      pic(heard(X("02", "notice"), "When is the birthday?", ["In July", "In March", "On Saturday"], 0, "'My birthday is in July.'"), "a1w-02.jpg", "Two pictures: a girl on a sunny day, and the same girl at home on a rainy day."),
       ch("The day after Monday is ___.", ["Tuesday", "Thursday", "Sunday"], 0, "Monday, Tuesday."),
       ch("The month after March is ___.", ["April", "May", "February"], 0, "March, April."),
     ],
@@ -139,9 +139,9 @@ const house: NodePractice = {
   es: "living room = sala, kitchen = cocina, upstairs = arriba, downstairs = abajo.",
   steps: [
     [
-      heard(X("03", "notice"), "What is in the living room?", ["A sofa and a TV", "A bed and a lamp", "A fridge"], 0, "'There's a sofa and a TV.'"),
-      heard(X("03", "notice"), "Where is the kitchen?", ["Next to the living room", "Upstairs, next to the bathroom", "In the garden"], 0, "'The kitchen is next to the living room.'"),
-      heard(X("03", "notice"), "How many bedrooms are upstairs?", ["Two", "One", "Three"], 0, "'two bedrooms and a bathroom'"),
+      pic(heard(X("03", "notice"), "What is in the living room?", ["A sofa and a TV", "A bed and a lamp", "A fridge"], 0, "'There's a sofa and a TV.'"), "a1w-03.jpg", "A house with a living room, a kitchen, two bedrooms and a bathroom."),
+      pic(heard(X("03", "notice"), "Where is the kitchen?", ["Next to the living room", "Upstairs, next to the bathroom", "In the garden"], 0, "'The kitchen is next to the living room.'"), "a1w-03.jpg", "A house with a living room, a kitchen, two bedrooms and a bathroom."),
+      pic(heard(X("03", "notice"), "How many bedrooms are upstairs?", ["Two", "One", "Three"], 0, "'two bedrooms and a bathroom'"), "a1w-03.jpg", "A house with a living room, a kitchen, two bedrooms and a bathroom."),
       ch("You cook in the ___.", ["kitchen", "bedroom", "bathroom"], 0, "Cook → kitchen."),
       ch("You sleep in the ___.", ["bedroom", "kitchen", "garden"], 0, "Sleep → bedroom."),
     ],
@@ -196,9 +196,9 @@ const school: NodePractice = {
   es: "PE = educación física. Los idiomas llevan mayúscula: English, Spanish.",
   steps: [
     [
-      heard(X("04", "notice"), "What subjects are on Mondays?", ["Maths, English and science", "Art, music and history", "PE and history"], 0, "'On Mondays I have maths, English and science.'"),
-      heard(X("04", "notice"), "What is the favourite subject?", ["Art", "History", "Science"], 0, "'My favourite subject is art.'"),
-      heard(X("04", "notice"), "When do they have PE?", ["On Wednesdays", "On Mondays", "Every day"], 0, "'We have PE on Wednesdays.'"),
+      pic(heard(X("04", "notice"), "What subjects are on Mondays?", ["Maths, English and science", "Art, music and history", "PE and history"], 0, "'On Mondays I have maths, English and science.'"), "a1w-04.jpg", "A boy paints in the art room. Students play sport outside."),
+      pic(heard(X("04", "notice"), "What is the favourite subject?", ["Art", "History", "Science"], 0, "'My favourite subject is art.'"), "a1w-04.jpg", "A boy paints in the art room. Students play sport outside."),
+      pic(heard(X("04", "notice"), "When do they have PE?", ["On Wednesdays", "On Mondays", "Every day"], 0, "'We have PE on Wednesdays.'"), "a1w-04.jpg", "A boy paints in the art room. Students play sport outside."),
       ch("You learn about numbers in ___.", ["maths", "art", "history"], 0, "Numbers → maths."),
       ch("You play sport in ___.", ["PE", "IT", "geography"], 0, "Sport → PE."),
     ],
@@ -253,9 +253,9 @@ const clothes: NodePractice = {
   es: "jeans, trousers, shorts siempre van en plural: My jeans are blue.",
   steps: [
     [
-      heard(X("05", "notice"), "What colour is the T-shirt?", ["Blue", "White", "Black"], 0, "'a blue T-shirt'"),
-      heard(X("05", "notice"), "Why does the speaker have a jacket?", ["It's cold", "It's rainy", "It's a party"], 0, "'It's cold, so I have a jacket too.'"),
-      heard(X("05", "notice"), "What is the sister wearing?", ["A dress and a hat", "Jeans and trainers", "A jacket"], 0, "'a dress and a hat'"),
+      pic(heard(X("05", "notice"), "What colour is the T-shirt?", ["Blue", "White", "Black"], 0, "'a blue T-shirt'"), "a1w-05.jpg", "A boy and his little sister in a park, wearing their clothes for the day."),
+      pic(heard(X("05", "notice"), "Why does the speaker have a jacket?", ["It's cold", "It's rainy", "It's a party"], 0, "'It's cold, so I have a jacket too.'"), "a1w-05.jpg", "A boy and his little sister in a park, wearing their clothes for the day."),
+      pic(heard(X("05", "notice"), "What is the sister wearing?", ["A dress and a hat", "Jeans and trainers", "A jacket"], 0, "'a dress and a hat'"), "a1w-05.jpg", "A boy and his little sister in a park, wearing their clothes for the day."),
       ch("You wear ___ on your feet.", ["shoes", "a hat", "a jumper"], 0, "Feet → shoes."),
       ch("You wear a ___ on your head.", ["cap", "sock", "skirt"], 0, "Head → cap or hat."),
     ],
@@ -310,9 +310,9 @@ const sports: NodePractice = {
   es: "play para deportes con pelota y juegos; go + -ing para swimming, cycling; do para karate. Instrumentos: play the guitar.",
   steps: [
     [
-      heard(X("06", "notice"), "When does the speaker play basketball?", ["On Tuesdays", "On Saturdays", "Every day"], 0, "'I play basketball on Tuesdays.'"),
-      heard(X("06", "notice"), "What does the speaker do on Saturdays?", ["Goes swimming", "Plays the guitar", "Draws"], 0, "'I go swimming on Saturdays.'"),
-      heard(X("06", "notice"), "What does the brother play?", ["The guitar", "Basketball", "Video games"], 0, "'My brother plays the guitar.'"),
+      pic(heard(X("06", "notice"), "When does the speaker play basketball?", ["On Tuesdays", "On Saturdays", "Every day"], 0, "'I play basketball on Tuesdays.'"), "a1w-06.jpg", "A girl plays basketball and swims. Her brother plays the guitar."),
+      pic(heard(X("06", "notice"), "What does the speaker do on Saturdays?", ["Goes swimming", "Plays the guitar", "Draws"], 0, "'I go swimming on Saturdays.'"), "a1w-06.jpg", "A girl plays basketball and swims. Her brother plays the guitar."),
+      pic(heard(X("06", "notice"), "What does the brother play?", ["The guitar", "Basketball", "Video games"], 0, "'My brother plays the guitar.'"), "a1w-06.jpg", "A girl plays basketball and swims. Her brother plays the guitar."),
       ch("I ___ football.", ["play", "go", "do"], 0, "play + ball sports."),
       ch("I ___ swimming.", ["go", "play", "do"], 0, "go + swimming."),
     ],

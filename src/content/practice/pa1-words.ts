@@ -1,6 +1,6 @@
 /* Pre-A1 Words. Five steps per skill. Original content for Bandwidth EFL. For teacher review. */
 import type { NodePractice } from "./types";
-import { ch, ctx, dict, es, est, fix, gap, heard, ord, say, tr } from "./helpers";
+import { pic, ch, ctx, dict, es, est, fix, gap, heard, ord, say, tr } from "./helpers";
 
 const X = (n: string, k: string) => `p/pa1w-${n}-${k}.mp3`;
 
@@ -26,8 +26,8 @@ const alphabet: NodePractice = {
   es: "Ojo: la A se dice /ei/, la E se dice /i/, la I se dice /ai/. Son diferentes al español.",
   steps: [
     [
-      heard(X("01", "notice"), "What is the girl's name?", ["Kate", "Cate", "Kat"], 0, "'K, A, T, E. Kate.'"),
-      heard(X("01", "notice"), "What is her friend's name?", ["Ben", "Ben's", "Pen"], 0, "'B, E, N. Ben.'"),
+      pic(heard(X("01", "notice"), "What is the girl's name?", ["Kate", "Cate", "Kat"], 0, "'K, A, T, E. Kate.'"), "pa1w-01.jpg", "Two teenagers with name tags wave hello."),
+      pic(heard(X("01", "notice"), "What is her friend's name?", ["Ben", "Ben's", "Pen"], 0, "'B, E, N. Ben.'"), "pa1w-01.jpg", "Two teenagers with name tags wave hello."),
       ch("Which letter comes after A?", ["B", "C", "D"], 0, "A, B, C …"),
       ch("Which letter comes after X?", ["Y", "Z", "W"], 0, "… X, Y, Z."),
       est(ch("Which question is correct?", ["How do you spell it?", "How you spell it?", "What you spell it?"], 0, "How do you spell it?"), "¿Cómo preguntas por las letras de una palabra?"),
@@ -82,9 +82,9 @@ const numbers: NodePractice = {
   es: "Los números del 13 al 19 terminan en -teen: thirteen, fourteen…",
   steps: [
     [
-      heard(X("02", "notice"), "How old is the speaker?", ["12", "7", "15"], 0, "'I am twelve.'"),
-      heard(X("02", "notice"), "How old is the brother?", ["7", "12", "17"], 0, "'My brother is seven.'"),
-      heard(X("02", "notice"), "What page?", ["15", "50", "5"], 0, "'page fifteen'"),
+      pic(heard(X("02", "notice"), "How old is the speaker?", ["12", "7", "15"], 0, "'I am twelve.'"), "pa1w-02.jpg", "A girl studies at the table. Her little brother holds a birthday cake."),
+      pic(heard(X("02", "notice"), "How old is the brother?", ["7", "12", "17"], 0, "'My brother is seven.'"), "pa1w-02.jpg", "A girl studies at the table. Her little brother holds a birthday cake."),
+      pic(heard(X("02", "notice"), "What page?", ["15", "50", "5"], 0, "'page fifteen'"), "pa1w-02.jpg", "A girl studies at the table. Her little brother holds a birthday cake."),
       ch("3 =", ["three", "tree", "free"], 0, "3 = three."),
       ch("8 =", ["eight", "eigth", "ate"], 0, "8 = eight."),
     ],
@@ -138,9 +138,9 @@ const colours: NodePractice = {
   es: "What colour is it? = ¿De qué color es? El color va antes de la cosa: a red star.",
   steps: [
     [
-      heard(X("03", "notice"), "What colour is the circle?", ["Red", "Blue", "Yellow"], 0, "'a red circle'"),
-      heard(X("03", "notice"), "What colour is the star?", ["Yellow", "Green", "Purple"], 0, "'The star is yellow.'"),
-      heard(X("03", "notice"), "What is the favourite colour?", ["Purple", "Blue", "Red"], 0, "'My favourite colour is purple.'"),
+      pic(heard(X("03", "notice"), "What colour is the circle?", ["Red", "Blue", "Yellow"], 0, "'a red circle'"), "pa1w-03.jpg", "A girl points at four coloured shapes on a whiteboard."),
+      pic(heard(X("03", "notice"), "What colour is the star?", ["Yellow", "Green", "Purple"], 0, "'The star is yellow.'"), "pa1w-03.jpg", "A girl points at four coloured shapes on a whiteboard."),
+      pic(heard(X("03", "notice"), "What is the favourite colour?", ["Purple", "Blue", "Red"], 0, "'My favourite colour is purple.'"), "pa1w-03.jpg", "A girl points at four coloured shapes on a whiteboard."),
       ch("The sky is ___.", ["blue", "green", "black"], 0, "The sky is blue."),
       ch("Grass is ___.", ["green", "pink", "white"], 0, "Grass is green."),
     ],
@@ -195,9 +195,9 @@ const classroom: NodePractice = {
   es: "Las instrucciones empiezan con el verbo: Open your book = Abre tu libro.",
   steps: [
     [
-      heard(X("04", "notice"), "What does the teacher say first?", ["Sit down", "Stand up", "Close your books"], 0, "'Sit down, please.'"),
-      heard(X("04", "notice"), "Take a …", ["pencil and ruler", "pen and book", "bag and chair"], 0, "'Take a pencil and a ruler.'"),
-      heard(X("04", "notice"), "What is the last instruction?", ["Stand up!", "Open your books.", "Listen and repeat."], 0, "'Stand up!'"),
+      pic(heard(X("04", "notice"), "What does the teacher say first?", ["Sit down", "Stand up", "Close your books"], 0, "'Sit down, please.'"), "pa1w-04.jpg", "A teacher talks to a class. A pencil and a ruler are on a desk."),
+      pic(heard(X("04", "notice"), "Take a …", ["pencil and ruler", "pen and book", "bag and chair"], 0, "'Take a pencil and a ruler.'"), "pa1w-04.jpg", "A teacher talks to a class. A pencil and a ruler are on a desk."),
+      pic(heard(X("04", "notice"), "What is the last instruction?", ["Stand up!", "Open your books.", "Listen and repeat."], 0, "'Stand up!'"), "pa1w-04.jpg", "A teacher talks to a class. A pencil and a ruler are on a desk."),
       ch("You write with a ___.", ["pencil", "chair", "window"], 0, "You write with a pencil."),
       ch("You sit on a ___.", ["chair", "book", "ruler"], 0, "You sit on a chair."),
     ],
@@ -251,9 +251,9 @@ const family: NodePractice = {
   es: "Ojo: hair (pelo) no lleva -s: She has long hair. Un pie = one foot, dos pies = two feet.",
   steps: [
     [
-      heard(X("05", "notice"), "Who has white hair?", ["The grandpa", "The dad", "The baby"], 0, "'My grandpa. He has white hair.'"),
-      heard(X("05", "notice"), "What does the grandpa have?", ["Big ears", "Small hands", "Big eyes"], 0, "'He has white hair and big ears.'"),
-      heard(X("05", "notice"), "Who has small hands?", ["The baby sister", "The mum", "The grandpa"], 0, "'My baby sister has small hands.'"),
+      pic(heard(X("05", "notice"), "Who has white hair?", ["The grandpa", "The dad", "The baby"], 0, "'My grandpa. He has white hair.'"), "pa1w-05.jpg", "A family in a living room: mum, dad, grandpa, a boy and a baby."),
+      pic(heard(X("05", "notice"), "What does the grandpa have?", ["Big ears", "Small hands", "Big eyes"], 0, "'He has white hair and big ears.'"), "pa1w-05.jpg", "A family in a living room: mum, dad, grandpa, a boy and a baby."),
+      pic(heard(X("05", "notice"), "Who has small hands?", ["The baby sister", "The mum", "The grandpa"], 0, "'My baby sister has small hands.'"), "pa1w-05.jpg", "A family in a living room: mum, dad, grandpa, a boy and a baby."),
       est(ch("Mum's mum = ___", ["grandma", "sister", "aunt"], 0, "Your mum's mum = grandma."), "La mamá de tu mamá es tu…"),
       ch("You see with your ___.", ["eyes", "ears", "feet"], 0, "eyes → see."),
     ],
@@ -307,9 +307,9 @@ const animalsFood: NodePractice = {
   es: "chicken = pollo (animal y comida). fish = pez y pescado. One fish, two fish (fish no cambia).",
   steps: [
     [
-      heard(X("06", "notice"), "How many chickens are at the farm?", ["Three", "Two", "One"], 0, "'three chickens'"),
-      heard(X("06", "notice"), "What does the rabbit eat?", ["Carrots", "Meat", "Rice"], 0, "'The rabbit eats carrots.'"),
-      heard(X("06", "notice"), "What drink is for lunch?", ["Orange juice", "Milk", "Water"], 0, "'an orange juice'"),
+      pic(heard(X("06", "notice"), "How many chickens are at the farm?", ["Three", "Two", "One"], 0, "'three chickens'"), "pa1w-06.jpg", "Animals on a farm: a horse, a cow, chickens, a dog and a rabbit."),
+      pic(heard(X("06", "notice"), "What does the rabbit eat?", ["Carrots", "Meat", "Rice"], 0, "'The rabbit eats carrots.'"), "pa1w-06.jpg", "Animals on a farm: a horse, a cow, chickens, a dog and a rabbit."),
+      pic(heard(X("06", "notice"), "What drink is for lunch?", ["Orange juice", "Milk", "Water"], 0, "'an orange juice'"), "pa1w-06.jpg", "Animals on a farm: a horse, a cow, chickens, a dog and a rabbit."),
       ch("Which animal can fly?", ["a bird", "a cow", "a fish"], 0, "Birds can fly."),
       ch("Which animal lives in water?", ["a fish", "a horse", "a lion"], 0, "Fish live in water."),
     ],

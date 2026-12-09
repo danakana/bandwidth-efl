@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import type { Item } from "../../content/practice/types";
 import { matches, normalise, overlap, shuffle } from "../../lib/answers";
-import { LISTENING_BASE } from "../../lib/placementApi";
+import { LISTENING_BASE, PICTURES_BASE } from "../../lib/placementApi";
 
 /** Score for one item: 1 right, 0.5 right with a hint or half right, 0 wrong. */
 export type Verdict = { score: number; correct: string };
@@ -50,6 +50,22 @@ export function makeRecogniser(): Rec | null {
 
 /* ---------- One item ---------- */
 export function ItemView({ item, onAnswer }: { item: Item; onAnswer: (v: Verdict) => void }) {
+  return (
+    <>
+      {item.image && <Picture src={item.image} alt={item.imageAlt ?? ""} />}
+      <ItemBody item={item} onAnswer={onAnswer} />
+    </>
+  );
+}
+
+/** A picture for the item. If it can't load, it disappears so the activity still works. */
+function Picture({ src, alt }: { src: string; alt: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return <img className="px-picture" src={PICTURES_BASE + src} alt={alt} width={960} height={640} loading="eager" decoding="async" onError={() => setFailed(true)} />;
+}
+
+function ItemBody({ item, onAnswer }: { item: Item; onAnswer: (v: Verdict) => void }) {
   switch (item.kind) {
     case "choice": return <Choice item={item} onAnswer={onAnswer} />;
     case "type": return <TypeIn item={item} onAnswer={onAnswer} />;
